@@ -1,12 +1,18 @@
 import * as vscode from "vscode";
-import { getStagedDiff, getCommitContext, gitRoot } from "./git";
+import { getStagedDiff, getCommitContext, getActiveRepoRoot } from "./git";
 import { generateCommitMessage } from "./ai";
 
 export function activate(context: vscode.ExtensionContext) {
   const disposable = vscode.commands.registerCommand(
     "smart-commit.generateMessage",
-    async () => {
-      const root = await gitRoot();
+    async (sourceControl?: vscode.SourceControl) => {
+      let root: string | undefined;
+      if (sourceControl?.rootUri) {
+        root = sourceControl.rootUri.fsPath;
+      } else {
+        root = await getActiveRepoRoot();
+      }
+
       if (!root) {
         vscode.window.showErrorMessage(
           "Smart Commit: No git repository found in the workspace"
@@ -41,7 +47,7 @@ export function activate(context: vscode.ExtensionContext) {
             cancellable: false,
           },
           async () => {
-            const diff = await getStagedDiff();
+            const diff = await getStagedDiff(root);
 
             if (!diff.trim()) {
               vscode.window.showWarningMessage(
@@ -50,7 +56,7 @@ export function activate(context: vscode.ExtensionContext) {
               return;
             }
 
-            const context = await getCommitContext();
+            const context = await getCommitContext(root);
             const message = await generateCommitMessage(
               diff,
               context,
@@ -61,12 +67,18 @@ export function activate(context: vscode.ExtensionContext) {
 
             await vscode.commands.executeCommand("workbench.view.scm");
 
-            const gitExtension = vscode.extensions.getExtension("vscode.git");
-            if (gitExtension?.exports) {
-              const gitApi = gitExtension.exports.getAPI(1);
-              const repo = gitApi.repositories[0];
-              if (repo) {
-                repo.inputBox.value = message;
+            if (sourceControl) {
+              sourceControl.inputBox.value = message;
+            } else {
+              const gitExtension = vscode.extensions.getExtension("vscode.git");
+              if (gitExtension?.exports) {
+                const gitApi = gitExtension.exports.getAPI(1);
+                const repo = gitApi.repositories.find(
+                  (r: any) => r.rootUri.fsPath === root
+                ) || gitApi.repositories[0];
+                if (repo) {
+                  repo.inputBox.value = message;
+                }
               }
             }
 
