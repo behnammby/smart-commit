@@ -30,12 +30,6 @@
           "group": "navigation",
           "when": "scmProvider == git"
         }
-      ],
-      "scm/inputBox": [
-        {
-          "command": "smart-commit.generateMessage",
-          "when": "scmProvider == git"
-        }
       ]
     },
     "configuration": {
@@ -63,13 +57,11 @@
     "vscode:prepublish": "npm run compile",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "lint": "eslint src --ext ts",
     "pretest": "npm run compile"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
     "@types/vscode": "^1.85.0",
-    "typescript": "^5.3.0",
-    "@vscode/test-electron": "^2.3.0"
+    "typescript": "^5.3.0"
   }
 }

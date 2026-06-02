@@ -1,5 +1,3 @@
-import * as vscode from "vscode";
-
 interface ChatCompletionRequest {
   model: string;
   messages: { role: string; content: string }[];

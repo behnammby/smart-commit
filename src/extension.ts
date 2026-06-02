@@ -15,7 +15,7 @@ export function activate(context: vscode.ExtensionContext) {
       }
 
       const config = vscode.workspace.getConfiguration("smart-commit");
-      const apiKey = config.get<string>("apiKey");
+      let apiKey = config.get<string>("apiKey");
       const baseUrl = config.get<string>("baseUrl");
       const model = config.get<string>("model");
 
@@ -29,16 +29,9 @@ export function activate(context: vscode.ExtensionContext) {
 
         if (!result) return;
 
-        await config.update(
-          "apiKey",
-          result,
-          vscode.ConfigurationTarget.Global
-        );
+        await config.update("apiKey", result, vscode.ConfigurationTarget.Global);
+        apiKey = result;
       }
-
-      const resolvedApiKey =
-        apiKey || vscode.workspace.getConfiguration("smart-commit").get<string>("apiKey");
-      if (!resolvedApiKey) return;
 
       try {
         vscode.window.withProgress(
@@ -61,7 +54,7 @@ export function activate(context: vscode.ExtensionContext) {
             const message = await generateCommitMessage(
               diff,
               context,
-              resolvedApiKey,
+              apiKey,
               baseUrl || "https://api.openai.com/v1",
               model || "gpt-4o-mini"
             );
