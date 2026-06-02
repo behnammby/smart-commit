@@ -59,25 +59,20 @@ export function activate(context: vscode.ExtensionContext) {
               model || "gpt-4o-mini"
             );
 
-            const picked = await vscode.window.showInformationMessage(
-              "Commit message generated:",
-              { modal: false, detail: message },
-              "Copy",
-              "Copy && Open SCM"
-            );
+            await vscode.commands.executeCommand("workbench.view.scm");
 
-            await vscode.env.clipboard.writeText(message);
-
-            if (picked === "Copy") {
-              vscode.window.showInformationMessage(
-                "Commit message copied to clipboard"
-              );
-            } else if (picked === "Copy && Open SCM") {
-              await vscode.commands.executeCommand("workbench.view.scm");
-              vscode.window.showInformationMessage(
-                "Commit message copied. Paste it into the SCM input box."
-              );
+            const gitExtension = vscode.extensions.getExtension("vscode.git");
+            if (gitExtension?.exports) {
+              const gitApi = gitExtension.exports.getAPI(1);
+              const repo = gitApi.repositories[0];
+              if (repo) {
+                repo.inputBox.value = message;
+              }
             }
+
+            vscode.window.showInformationMessage(
+              "Commit message generated and applied."
+            );
           }
         );
       } catch (error: any) {
