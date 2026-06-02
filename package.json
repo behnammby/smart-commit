@@ -1,0 +1,75 @@
+{
+  "name": "smart-commit",
+  "displayName": "Smart Commit",
+  "description": "AI-powered commit message generation using OpenAI-compatible providers",
+  "version": "0.0.1",
+  "publisher": "behnammby",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.89.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "smart-commit.generateMessage",
+        "title": "Smart Commit: Generate Commit Message",
+        "icon": "$(sparkle)"
+      }
+    ],
+    "menus": {
+      "scm/title": [
+        {
+          "command": "smart-commit.generateMessage",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ],
+      "scm/inputBox": [
+        {
+          "command": "smart-commit.generateMessage",
+          "when": "scmProvider == git"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Smart Commit",
+      "properties": {
+        "smart-commit.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "API key for the OpenAI-compatible provider"
+        },
+        "smart-commit.baseUrl": {
+          "type": "string",
+          "default": "https://api.openai.com/v1",
+          "description": "Base URL for the OpenAI-compatible API"
+        },
+        "smart-commit.model": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "Model name to use for generating commit messages"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src --ext ts",
+    "pretest": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.0",
+    "@vscode/test-electron": "^2.3.0"
+  }
+}
